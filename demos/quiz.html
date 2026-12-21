@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JavaScript quick quiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f2;color:#143b38;font:16px/1.5 Arial,sans-serif}
+main{margin:7vh auto;width:min(92%,720px);background:white;padding:clamp(18px,5vw,40px);border-radius:20px;box-shadow:0 12px 50px #073f3810}
+h1{line-height:1.1;margin:12px 0}small{letter-spacing:2px;color:#136658;font-weight:bold}p{color:#405b59}
+form,section{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #9eb7ae;max-width:100%}
+input{flex:1;min-width:130px}button{background:#086659;color:white;cursor:pointer;border:none}
+button:hover{background:#164943}button:disabled{opacity:.6;cursor:default}
+article{padding:12px 0;border-bottom:1px solid #dde7e5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+article span{flex:1;min-width:100px}article button{background:#eef4f1;color:#17473c;font-size:14px}
+table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #dde7e5}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere;max-width:120px}
+output{display:block;background:#e3f4ec;padding:14px;font-weight:bold;border-radius:8px;margin:16px 0}
+</style><main><a style="color:inherit;display:block;margin-bottom:18px" href="../#work">← Back to portfolio</a><small>JAVASCRIPT / PRACTICE</small><h1>JavaScript quick quiz</h1><p>Choose one answer per question. Review the explanation before moving on.</p>
+<output id="info"></output><div id="rows"></div></main>
+<script>
+const $ = id => document.getElementById(id);
+const info = $('info');
+const rows = $('rows');
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function button(text, action) {
+  const node = element('button', text);
+  node.onclick = action;
+  return node;
+}
+
+const questions = [
+  ['What is the first index of an array?', ['0','1','-1'], 0, 'JavaScript arrays start at index 0.'],
+  ['Which method adds an item to the end of an array?', ['pop','push','shift'], 1, 'push adds to the end. pop removes from the end.'],
+  ['Which operator checks equality without type conversion?', ['=','==','==='], 2, 'Strict equality compares both type and value.'],
+  ['Which method removes spaces at both ends of a string?', ['trim','slice','split'], 0, 'trim returns a string without leading or trailing whitespace.'],
+  ['What stops a form submission from reloading the page?', ['stopPropagation','preventDefault','setTimeout'], 1, 'preventDefault cancels the default submit action.']
+];
+let index = 0;
+let points = 0;
+function show() {
+  rows.textContent = '';
+  info.textContent = 'Score: ' + points + ' / ' + questions.length;
+  if (index === questions.length) {
+    rows.append(button('Try again', () => {index = 0; points = 0; show();}));
+    return;
+  }
+  const [prompt, options, answer, explanation] = questions[index];
+  rows.append(element('h2', (index+1) + '. ' + prompt));
+  const choices = document.createElement('section');
+  rows.append(choices);
+  options.forEach((option, i) => choices.append(button(option, () => {
+    for (const choice of choices.children) choice.disabled = true;
+    if (i === answer) points++;
+    info.textContent = 'Score: ' + points + ' / ' + questions.length;
+    rows.append(element('p',(i === answer ? 'Correct! ' : 'Answer: ' + options[answer] + '. ') + explanation));
+    rows.append(button(index === questions.length-1 ? 'Finish' : 'Next', () => {index++; show();}));
+  })));
+}
+show();
+
+</script></html>

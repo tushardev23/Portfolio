@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football league table</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f2;color:#143b38;font:16px/1.5 Arial,sans-serif}
+main{margin:7vh auto;width:min(92%,720px);background:white;padding:clamp(18px,5vw,40px);border-radius:20px;box-shadow:0 12px 50px #073f3810}
+h1{line-height:1.1;margin:12px 0}small{letter-spacing:2px;color:#136658;font-weight:bold}p{color:#405b59}
+form,section{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #9eb7ae;max-width:100%}
+input{flex:1;min-width:130px}button{background:#086659;color:white;cursor:pointer;border:none}
+button:hover{background:#164943}button:disabled{opacity:.6;cursor:default}
+article{padding:12px 0;border-bottom:1px solid #dde7e5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+article span{flex:1;min-width:100px}article button{background:#eef4f1;color:#17473c;font-size:14px}
+table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #dde7e5}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere;max-width:120px}
+output{display:block;background:#e3f4ec;padding:14px;font-weight:bold;border-radius:8px;margin:16px 0}
+</style><main><a style="color:inherit;display:block;margin-bottom:18px" href="../#work">← Back to portfolio</a><small>JAVASCRIPT / PRACTICE</small><h1>Football league table</h1><p>Enter match results. A win earns 3 points and a draw earns 1. Remove a result to correct it.</p><form>
+<input name="a" aria-label="Home team" placeholder="Home team" required maxlength="32">
+<input name="x" aria-label="Home goals" type="number" min="0" max="99" placeholder="Goals" required>
+<input name="b" aria-label="Away team" placeholder="Away team" required maxlength="32">
+<input name="y" aria-label="Away goals" type="number" min="0" max="99" placeholder="Goals" required>
+<button>Record match</button></form>
+<output id="info"></output><div id="rows"></div></main>
+<script>
+const $ = id => document.getElementById(id);
+const info = $('info');
+const rows = $('rows');
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function button(text, action) {
+  const node = element('button', text);
+  node.onclick = action;
+  return node;
+}
+const key = "practice-league";
+let data = [];
+try { data = JSON.parse(localStorage.getItem(key)) || []; }
+catch { info.textContent = 'Storage unavailable'; }
+function refresh() {
+  rows.textContent = '';
+  render();
+  try { localStorage.setItem(key, JSON.stringify(data)); }
+  catch { info.textContent += ' • Storage unavailable. Changes are temporary.'; }
+}
+function entry(record, text, control) {
+  const row = document.createElement('article');
+  row.append(element('span', text));
+  if (control) row.append(control);
+  row.append(button('Remove', () => {
+    data.splice(data.indexOf(record), 1);
+    refresh();
+  }));
+  rows.append(row);
+}
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  const values = [...new FormData(event.target).values()].map(value => value.trim());
+  if (values.includes('')) return;
+  if (!add(...values)) return;
+  event.target.reset();
+  refresh();
+};
+
+function add(home, x, away, y) {
+  if (home.toLowerCase() === away.toLowerCase()) {
+    info.textContent = 'Choose two different teams.';
+    return false;
+  }
+  data.push({home, away, x:Number(x), y:Number(y)});
+  return true;
+}
+function render() {
+  const teams = new Map();
+  function score(name, goals, against) {
+    const id = name.toLowerCase();
+    if (!teams.has(id)) teams.set(id, {name, played:0, diff:0, points:0});
+    const team = teams.get(id);
+    team.played++;
+    team.diff += goals - against;
+    team.points += goals > against ? 3 : goals === against ? 1 : 0;
+  }
+  for (const m of data) {
+    score(m.home, m.x, m.y);
+    score(m.away, m.y, m.x);
+  }
+  const sorted = [...teams.values()].sort((a,b) =>
+    b.points - a.points || b.diff - a.diff || a.name.localeCompare(b.name));
+  info.textContent = data.length + ' matches recorded';
+  const table = document.createElement('table');
+  table.innerHTML = '<tr><th>Team</th><th>Played</th><th>GD</th><th>Pts</th></tr>';
+  for (const team of sorted) {
+    const row = table.insertRow();
+    for (const value of Object.values(team)) row.insertCell().textContent = value;
+  }
+  rows.append(table);
+  for (const m of data) entry(m, m.home + ' ' + m.x + ' – ' + m.y + ' ' + m.away);
+}
+refresh();
+
+</script></html>
